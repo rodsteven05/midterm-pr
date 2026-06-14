@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>API Demo: Joke + Encrypted Versions</title>
+    <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 800px; margin: 0 auto; padding: 20px; }
+        .header { background: linear-gradient(45deg, #6f42c1, #6610f2); color: white; padding: 20px; text-align: center; border-radius: 8px 8px 0 0; }
+        .content { background: #f8f9fa; padding: 20px; border-radius: 0 0 8px 8px; }
+        .section { background: white; padding: 15px; border-radius: 8px; margin: 15px 0; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 15px; }
+        .cipher-card { background: #f8f9fa; padding: 12px; border-left: 4px solid #007bff; border-radius: 6px; }
+        .cipher-card.caesar { border-left-color: #28a745; }
+        .cipher-card.vigenere { border-left-color: #17a2b8; }
+        .encrypted-text { background: #e9ecef; padding: 8px; border-radius: 4px; font-family: monospace; word-break: break-all; font-size: 12px; }
+        .qr { text-align: center; margin-top: 8px; }
+        .qr img { max-width: 140px; border: 1px solid #dee2e6; border-radius: 6px; }
+        .small { font-size: 12px; color: #6c757d; }
+    </style>
+    </head>
+<body>
+    <div class="header">
+        <h2>🤖 API Demo: Joke + Encrypted Versions</h2>
+        <p>Sent by Cipher System</p>
+    </div>
+    <div class="content">
+        <p>Hello {{ user.username }},</p>
+        <div class="section">
+            <h3>🎭 Original Joke</h3>
+            <p style="font-style: italic;">{{ original_joke }}</p>
+            {% if qr_urls.original_data_uri %}
+            <div class="qr">
+                <img src="{{ qr_urls.original_data_uri }}" alt="Original Joke QR">
+                <div class="small">Scan to view</div>
+            </div>
+            {% else %}
+            <div class="qr">
+                <p style="color: red; font-size: 12px;">QR code not available</p>
+            </div>
+            {% endif %}
+        </div>
+        <div class="section">
+            <h3>🔐 Encrypted Versions</h3>
+            <div class="grid">
+                <div class="cipher-card atbash">
+                    <h4>ATBASH</h4>
+                    <div class="encrypted-text">{{ atbash_encrypted }}</div>
+                    {% if qr_urls.atbash.data_uri %}
+                    <div class="qr">
+                        <img src="{{ qr_urls.atbash.data_uri }}" alt="ATBASH QR">
+                        <div class="small">Scan QR</div>
+                    </div>
+                    {% else %}
+                    <div class="qr">
+                        <p style="color: red; font-size: 10px;">ATBASH QR not available</p>
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="cipher-card caesar">
+                    <h4>Caesar (ROT13)</h4>
+                    <div class="encrypted-text">{{ caesar_encrypted }}</div>
+                    {% if qr_urls.caesar.data_uri %}
+                    <div class="qr">
+                        <img src="{{ qr_urls.caesar.data_uri }}" alt="Caesar QR">
+                        <div class="small">Scan QR</div>
+                    </div>
+                    {% else %}
+                    <div class="qr">
+                        <p style="color: red; font-size: 10px;">Caesar QR not available</p>
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="cipher-card vigenere">
+                    <h4>Vigenere (SECRET)</h4>
+                    <div class="encrypted-text">{{ vigenere_encrypted }}</div>
+                    {% if qr_urls.vigenere.data_uri %}
+                    <div class="qr">
+                        <img src="{{ qr_urls.vigenere.data_uri }}" alt="Vigenere QR">
+                        <div class="small">Scan QR</div>
+                    </div>
+                    {% else %}
+                    <div class="qr">
+                        <p style="color: red; font-size: 10px;">Vigenere QR not available</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
+
+
+

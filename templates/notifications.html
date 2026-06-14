@@ -1,0 +1,174 @@
+{% extends 'base.html' %}
+
+{% block title %}Notifications - Cipher System{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="mb-0">
+                    <i class="fas fa-bell"></i> Notification Settings
+                </h3>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle"></i>
+                    Configure your notification preferences to receive daily encrypted content via email and SMS.
+                </div>
+
+                <form method="post" id="notification-form">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.email.id_for_label }}" class="form-label">Email Address</label>
+                        {{ form.email }}
+                        {% if form.email.errors %}
+                            <div class="text-danger">
+                                {% for error in form.email.errors %}
+                                    <small>{{ error }}</small>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                        <div class="form-text">We'll send daily encrypted content to this email address.</div>
+                        <div id="email-status" class="small mt-1"></div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ form.phone_number.id_for_label }}" class="form-label">Phone Number (Optional)</label>
+                        {{ form.phone_number }}
+                        {% if form.phone_number.errors %}
+                            <div class="text-danger">
+                                {% for error in form.phone_number.errors %}
+                                    <small>{{ error }}</small>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                        <div class="form-text">Include country code (e.g., +1234567890) for SMS notifications.</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="form-check">
+                            {{ form.is_active }}
+                            <label class="form-check-label" for="{{ form.is_active.id_for_label }}">
+                                <span class="fw-bold text-white">Enable notifications</span>
+                            </label>
+                        </div>
+                        {% if form.is_active.errors %}
+                            <div class="text-danger">
+                                {% for error in form.is_active.errors %}
+                                    <small>{{ error }}</small>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            {% for error in form.non_field_errors %}
+                                <small>{{ error }}</small>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Save Settings
+                        </button>
+                        <button type="button" id="quick-save" class="btn btn-outline-primary mt-2">
+                            Quick Save
+                        </button>
+                    </div>
+                    <div id="form-message" class="mt-2 small"></div>
+                </form>
+            </div>
+        </div>
+
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5><i class="fas fa-info-circle"></i> Notification Information</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>Daily Content</h6>
+                        <ul class="list-unstyled small">
+                            <li><i class="fas fa-check text-success"></i> Random jokes from multiple APIs</li>
+                            <li><i class="fas fa-check text-success"></i> Word of the day with definitions</li>
+                            <li><i class="fas fa-check text-success"></i> Inspirational quotes</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Encryption Methods</h6>
+                        <ul class="list-unstyled small">
+                            <li><i class="fas fa-lock text-primary"></i> ATBASH cipher</li>
+                            <li><i class="fas fa-lock text-success"></i> Caesar cipher (ROT13)</li>
+                            <li><i class="fas fa-lock text-info"></i> Vigenere cipher</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="row mt-3">
+                    <div class="col-12">
+                        <h6>Delivery Methods</h6>
+                        <ul class="list-unstyled small">
+                            <li><i class="fas fa-envelope text-primary"></i> <strong>Email:</strong> Full content with QR codes</li>
+                            <li><i class="fas fa-sms text-success"></i> <strong>SMS:</strong> Encrypted content preview</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{{ block.super }}
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const form = document.getElementById("notification-form");
+    const emailInput = form.querySelector('input[name="email"]');
+    const emailStatus = document.getElementById("email-status");
+    const quickSaveBtn = document.getElementById("quick-save");
+    const msgBox = document.getElementById("form-message");
+
+    function validateEmail(email) {
+        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    }
+
+    emailInput.addEventListener("input", () => {
+        if (!emailInput.value) {
+            emailStatus.textContent = "";
+        } else if (validateEmail(emailInput.value)) {
+            emailStatus.textContent = "✅ Email looks good";
+            emailStatus.style.color = "green";
+        } else {
+            emailStatus.textContent = "❌ Invalid email format";
+            emailStatus.style.color = "red";
+        }
+    });
+
+    quickSaveBtn.addEventListener("click", async () => {
+        msgBox.textContent = "Saving...";
+        const formData = new FormData(form);
+        try {
+            const res = await fetch(window.location.href, {
+                method: "POST",
+                body: formData,
+                headers: { "X-Requested-With": "XMLHttpRequest" }
+            });
+            if (res.ok) {
+                msgBox.textContent = "✅ Saved!";
+                msgBox.className = "mt-2 small text-success";
+            } else {
+                msgBox.textContent = "❌ Save failed. Please try again.";
+                msgBox.className = "mt-2 small text-danger";
+            }
+        } catch (e) {
+            msgBox.textContent = "❌ Save failed. Please try again.";
+            msgBox.className = "mt-2 small text-danger";
+        }
+    });
+});
+</script>
+{% endblock %}

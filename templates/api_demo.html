@@ -1,0 +1,204 @@
+{% extends 'base.html' %}
+
+{% block title %}API Demo - Cipher System{% endblock %}
+
+{% block content %}
+<style>
+/* Page load animation */
+@keyframes fadeInUp {
+  0% {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.api-demo-content {
+  animation: fadeInUp 1s ease-out;
+  opacity: 0;
+  animation-fill-mode: forwards;
+}
+
+/* Slide in from left animation for results header */
+@keyframes slideInLeft {
+  0% {
+    opacity: 0;
+    transform: translateX(-100%);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.results-header {
+  animation: slideInLeft 1s ease-out;
+  opacity: 0;
+  animation-fill-mode: forwards;
+}
+
+/* Slide in from right animation for main header */
+@keyframes slideInRight {
+  0% {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.main-header {
+  animation: slideInRight 1s ease-out;
+  opacity: 0;
+  animation-fill-mode: forwards;
+}
+</style>
+
+<div class="row justify-content-center api-demo-content">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="mb-0 main-header">
+                    <i class="fas fa-robot"></i> API Integration Demo
+                </h3>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle"></i>
+                    This demo fetches a random joke from our integrated APIs, generates a QR code for the original joke, then encrypts it using all three cipher methods (ATBASH, Caesar, and Vigenere) with QR codes for each encrypted version that you can scan with your mobile device!
+                </div>
+
+                <!-- Server-side QR Demo -->
+                <form method="post" action="{% url 'api_demo' %}">
+                    {% csrf_token %}
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-outline-primary">
+                            <i class="fas fa-magic"></i> Fetch Joke, Encrypt & Generate QR Codes
+                        </button>
+                    </div>
+                </form>
+
+                <div class="mt-4">
+                    <h5 class="results-header"><i class="fas fa-chart-line"></i> API Demo Results</h5>
+                    <p>Results will be displayed here after form submission.</p>
+                </div>
+
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5><i class="fas fa-cogs"></i> API Sources</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <h6>Joke APIs</h6>
+                        <ul class="list-unstyled small">
+                            <li><i class="fas fa-check text-success"></i> JokeAPI.dev</li>
+                            <li><i class="fas fa-check text-success"></i> icanhazdadjoke.com</li>
+                            <li><i class="fas fa-check text-success"></i> Chuck Norris API</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-4">
+                        <h6>Word APIs</h6>
+                        <ul class="list-unstyled small">
+                            <li><i class="fas fa-check text-success"></i> Dictionary API</li>
+                            <li><i class="fas fa-check text-success"></i> Merriam-Webster</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-4">
+                        <h6>Quote APIs</h6>
+                        <ul class="list-unstyled small">
+                            <li><i class="fas fa-check text-success"></i> Quotable API</li>
+                            <li><i class="fas fa-check text-success"></i> ZenQuotes API</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{{ block.super }}
+<script>
+// --- Cipher helpers ---
+function atbash(text) {
+    const a = 'abcdefghijklmnopqrstuvwxyz';
+    const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    return Array.from(text).map(ch => {
+        const li = a.indexOf(ch);
+        if (li !== -1) return a[a.length-1-li];
+        const ui = A.indexOf(ch);
+        if (ui !== -1) return A[A.length-1-ui];
+        return ch;
+    }).join('');
+}
+function caesar(text, shift=13) {
+    const a = 'abcdefghijklmnopqrstuvwxyz';
+    const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    return Array.from(text).map(ch => {
+        const li = a.indexOf(ch);
+        if (li !== -1) return a[(li+shift)%26];
+        const ui = A.indexOf(ch);
+        if (ui !== -1) return A[(ui+shift)%26];
+        return ch;
+    }).join('');
+}
+function vigenere(text, key='SECRET') {
+    const a = 'abcdefghijklmnopqrstuvwxyz';
+    const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    if (!key) return text;
+    let ki = 0; const k = key.toUpperCase();
+    return Array.from(text).map(ch => {
+        const ui = A.indexOf(ch);
+        if (ui !== -1) {
+            const s = (A.indexOf(k[ki % k.length])) % 26;
+            ki++; return A[(ui + s) % 26];
+        }
+        const li = a.indexOf(ch);
+        if (li !== -1) {
+            const s = (A.indexOf(k[ki % k.length])) % 26;
+            ki++; return a[(li + s) % 26];
+        }
+        return ch;
+    }).join('');
+}
+
+// --- Fetch Joke + Update UI ---
+document.getElementById('fetchJokeBtn').addEventListener('click', async () => {
+    const out = document.getElementById('jokeOutput');
+    out.textContent = 'Fetching...';
+
+    try {
+        const res = await fetch("{% url 'api_daily_content' %}", {
+            headers: {'X-Requested-With': 'XMLHttpRequest'}
+        });
+        const data = await res.json();
+        const joke = (data && data.content && data.content.joke) || '';
+
+        out.textContent = joke || "No joke fetched";
+
+        // update encryptions
+        document.getElementById('atbashOutput').textContent = atbash(joke);
+        document.getElementById('caesarOutput').textContent = caesar(joke, 13);
+
+        const vigKey = document.getElementById('vigKey').value || 'SECRET';
+        document.getElementById('vigenereOutput').textContent = vigenere(joke, vigKey);
+
+    } catch (e) {
+        out.textContent = 'Failed to fetch joke.';
+    }
+});
+
+// Update Vigenere live if key changes
+document.getElementById('vigKey').addEventListener('input', () => {
+    const joke = document.getElementById('jokeOutput').textContent;
+    document.getElementById('vigenereOutput').textContent = vigenere(joke, document.getElementById('vigKey').value);
+});
+</script>
+{% endblock %}

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Your Encrypted Content</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .header {
+            background: linear-gradient(45deg, #007bff, #0056b3);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            border-radius: 8px 8px 0 0;
+        }
+        .content {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 0 0 8px 8px;
+        }
+        .cipher-info {
+            background: white;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+            border-left: 4px solid #007bff;
+        }
+        .encrypted-text {
+            background: #e9ecef;
+            padding: 10px;
+            border-radius: 5px;
+            font-family: monospace;
+            word-break: break-all;
+        }
+        .qr-code {
+            text-align: center;
+            margin: 20px 0;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #dee2e6;
+            color: #6c757d;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h2>🔐 Your Encrypted Content</h2>
+        <p>Secure message delivery from Cipher System</p>
+    </div>
+    
+    <div class="content">
+        <p>Hello {{ user.username }},</p>
+        
+        <p>Your text has been successfully encrypted using the <strong>{{ cipher_type|upper }}</strong> cipher method.</p>
+        
+        <div class="cipher-info">
+            <h4>Encrypted Content:</h4>
+            <div class="encrypted-text">{{ encrypted_content }}</div>
+        </div>
+        
+        {% if qr_code_data_uri %}
+        <div class="qr-code">
+            <h4>QR Code:</h4>
+            <p>Scan the QR code below to view the encrypted content:</p>
+            <img src="{{ qr_code_data_uri }}" alt="QR Code" style="max-width: 200px;">
+        </div>
+        {% elif qr_code_path %}
+        <div class="qr-code">
+            <h4>QR Code:</h4>
+            <p>Scan the QR code below to view the encrypted content:</p>
+            <img src="{{ qr_code_path }}" alt="QR Code" style="max-width: 200px;">
+        </div>
+        {% endif %}
+        
+        <div style="background: #d1ecf1; padding: 15px; border-radius: 5px; margin: 20px 0;">
+            <h4>🔒 Security Information:</h4>
+            <ul>
+                <li><strong>Cipher Type:</strong> {{ cipher_type|upper }}</li>
+                <li><strong>Encryption Date:</strong> {{ "now"|date:"F d, Y H:i" }}</li>
+                <li><strong>Security Level:</strong> High</li>
+            </ul>
+        </div>
+        
+        <p>To decrypt this content, visit our system and use the same cipher method with the appropriate key.</p>
+        
+        <div style="text-align: center; margin: 20px 0;">
+            <a href="https://your-domain.com/decrypt" style="background: #007bff; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px;">
+                🔓 Decrypt Content
+            </a>
+        </div>
+    </div>
+    
+    <div class="footer">
+        <p>This is an automated message from Cipher System.</p>
+        <p>For security reasons, please do not share this encrypted content with unauthorized parties.</p>
+    </div>
+</body>
+</html>

@@ -1,0 +1,241 @@
+{% extends 'base.html' %}
+
+{% block title %}Home - Cipher System{% endblock %}
+
+{% block content %}
+<style>
+/* ...existing styles... */
+
+/* Moving icons: floating motion for card icons ONLY (do NOT move the header shield icon) */
+.cipher-card .fa-3x {
+  display: inline-block;
+  transform-origin: center;
+  will-change: transform;
+  animation: floatIcon 3.6s ease-in-out infinite;
+}
+
+/* Enable floating animation on the header shield like the card icons */
+.display-4 i {
+  display: inline-block;
+  transform-origin: center;
+  will-change: transform;
+  animation: floatIcon 3.6s ease-in-out infinite;
+}
+
+/* Respect reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+  .cipher-card .fa-3x,
+  .display-4 i {
+    animation: none !important;
+    transform: none !important;
+  }
+}
+
+@keyframes floatIcon {
+  0%   { transform: translateY(0) rotate(0deg); }
+  25%  { transform: translateY(-8px) rotate(-4deg); }
+  50%  { transform: translateY(0) rotate(0deg); }
+  75%  { transform: translateY(6px) rotate(4deg); }
+  100% { transform: translateY(0) rotate(0deg); }
+}
+
+/* Page load animation */
+@keyframes fadeInUp {
+  0% {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.home-content {
+  animation: fadeInUp 1s ease-out;
+  opacity: 0;
+  animation-fill-mode: forwards;
+}
+
+/* Button click animations */
+.cipher-card .btn {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.cipher-card .btn:active {
+  transform: scale(0.95) translateY(-1px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+/* ...existing styles... */
+</style>
+
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <div class="content-overlay home-content">
+        <div class="text-center mb-5">
+            <h1 class="display-4 fw-bold text-primary">
+                <i class="fas fa-shield-alt"></i> Cipher System
+            </h1>
+            <p class="lead">Advanced encryption, API automation, and secure communication platform</p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card cipher-card encryption h-100">
+                    <div class="card-body text-center">
+                        <i class="fas fa-lock fa-3x mb-3" style="color: #e8c426;"></i>
+                        <h5 class="card-title">Encryption Ciphers</h5>
+                        <p class="card-text">ATBASH, Caesar, and Vigenere cipher implementations with QR code generation.</p>
+                        <a href="{% url 'encrypt' %}" class="btn" style="background: linear-gradient(135deg, #a6940a 0%, #e5ce1c 100%); border: none; color: white; font-weight: 600;">Try Encryption</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card cipher-card api h-100">
+                    <div class="card-body text-center">
+                        <i class="fas fa-robot fa-3x mb-3" style="color: #1190d5;"></i>
+                        <h5 class="card-title">API Automation</h5>
+                        <p class="card-text">Daily automated content generation from jokes, words, and quotes APIs.</p>
+                        <a href="{% url 'api_demo' %}" class="btn" style="background: linear-gradient(135deg, #1878cc 0%, #1481ca 100%); border: none; color: white; font-weight: 600;">View Demo</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card cipher-card notifications h-100">
+                    <div class="card-body text-center">
+                        <i class="fas fa-envelope fa-3x mb-3" style="color: #4caf50;"></i>
+                        <h5 class="card-title">Notifications</h5>
+                        <p class="card-text">Email and SMS notifications with encrypted content delivery.</p>
+                        {% if user.is_authenticated %}
+                        <a href="{% url 'notifications' %}" class="btn" style="background: linear-gradient(135deg, #4caf50 0%, #2e7d32 100%); border: none; color: white; font-weight: 600;">Manage</a>
+                        {% else %}
+                        <a href="{% url 'register' %}" class="btn" style="background: linear-gradient(135deg, #4caf50 0%, #2e7d32 100%); border: none; color: white; font-weight: 600;">Get Started</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mt-5">
+            <div class="col-lg-6">
+                <h3>Features</h3>
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item">
+                        <i class="fas fa-check text-success"></i> Multiple encryption algorithms
+                    </li>
+                    <li class="list-group-item">
+                        <i class="fas fa-check text-success"></i> QR code generation
+                    </li>
+                    <li class="list-group-item">
+                        <i class="fas fa-check text-success"></i> API integration
+                    </li>
+                    <li class="list-group-item">
+                        <i class="fas fa-check text-success"></i> Automated notifications
+                    </li>
+                    <li class="list-group-item">
+                        <i class="fas fa-check text-success"></i> Secure user authentication
+                    </li>
+                </ul>
+            </div>
+
+            <div class="col-lg-6">
+                <h3>Security</h3>
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item">
+                        <i class="fas fa-shield-alt text-primary"></i> Account lockout protection
+                    </li>
+                    <li class="list-group-item">
+                        <i class="fas fa-shield-alt text-primary"></i> Strong password requirements
+                    </li>
+                    <li class="list-group-item">
+                        <i class="fas fa-shield-alt text-primary"></i> Encrypted data storage
+                    </li>
+                    <li class="list-group-item">
+                        <i class="fas fa-shield-alt text-primary"></i> Secure API communication
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        {% if not user.is_authenticated %}
+        <div class="text-center mt-5">
+            <div class="get-started-container">
+                <div class="get-started-header" onclick="toggleGetStarted()">
+                    <h3 class="mb-3">
+                        <i class="fas fa-rocket me-2" id="rocketIcon"></i>Get Started Today
+                        <i class="fas fa-chevron-down ms-2 toggle-icon"></i>
+                    </h3>
+                    <p class="mb-0">Create your account and start encrypting your data with our advanced cipher system.</p>
+                </div>
+                <div class="get-started-content" id="getStartedContent">
+                    <div class="d-flex justify-content-center gap-3 mt-4">
+                        <a href="{% url 'register' %}" class="btn btn-primary btn-lg" id="registerBtn">
+                            <i class="fas fa-user-plus me-2"></i>Register Now
+                        </a>
+                        <a href="{% url 'login' %}" class="btn btn-outline-primary btn-lg" id="loginBtn">
+                            <i class="fas fa-sign-in-alt me-2"></i>Login
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const rocketIcon = document.getElementById('rocketIcon');
+    const registerBtn = document.getElementById('registerBtn');
+    const loginBtn = document.getElementById('loginBtn');
+
+    function flyRocketToButton(button) {
+        if (!rocketIcon || !button) return;
+
+        const rocketRect = rocketIcon.getBoundingClientRect();
+        const buttonRect = button.getBoundingClientRect();
+
+        // Calculate the translation
+        const deltaX = buttonRect.left + buttonRect.width / 2 - (rocketRect.left + rocketRect.width / 2);
+        const deltaY = buttonRect.top + buttonRect.height / 2 - (rocketRect.top + rocketRect.height / 2);
+
+        // Calculate the angle for rotation (pointing towards the button, adjusting for rocket's default upward orientation)
+        const angle = Math.atan2(deltaY, deltaX) * (180 / Math.PI) - 90;
+
+        // Apply the flying animation with rotation and smooth head-first effect
+        rocketIcon.style.transition = 'transform 1s cubic-bezier(0.4, 0, 0.2, 1)';
+        rocketIcon.style.transform = `translate(${deltaX}px, ${deltaY}px) rotate(${angle}deg) scale(0.5)`;
+
+        // Reset after animation
+        setTimeout(() => {
+            rocketIcon.style.transition = '';
+            rocketIcon.style.transform = '';
+        }, 1000);
+    }
+
+    // Add click event listeners to buttons
+    if (registerBtn) {
+        registerBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            flyRocketToButton(registerBtn);
+            setTimeout(() => {
+                window.location.href = registerBtn.href;
+            }, 1000);
+        });
+    }
+    if (loginBtn) {
+        loginBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            flyRocketToButton(loginBtn);
+            setTimeout(() => {
+                window.location.href = loginBtn.href;
+            }, 1000);
+        });
+    }
+});
+</script>
+{% endblock %}

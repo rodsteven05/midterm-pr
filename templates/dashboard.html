@@ -1,0 +1,332 @@
+p{% extends 'base.html' %}
+
+{% block title %}Dashboard - Cipher System{% endblock %}
+
+{% block content %}
+<style>
+/* Dashboard animations */
+.welcome-text {
+    animation: slideInLeft 1s ease-out;
+    opacity: 0;
+    animation-fill-mode: forwards;
+}
+
+.dashboard-header {
+    animation: slideInLeft 1s ease-out;
+    opacity: 0;
+    animation-fill-mode: forwards;
+}
+
+@keyframes slideInLeft {
+    0% {
+        transform: translateX(-100%);
+        opacity: 0;
+    }
+    100% {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+@keyframes fadeInUp {
+    0% {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.dashboard-content {
+    animation: fadeInUp 1s ease-out;
+    opacity: 0;
+    animation-fill-mode: forwards;
+}
+
+.dashboard-card {
+    opacity: 0;
+    transform: translateY(20px);
+    animation: fadeInUp 0.8s ease-out forwards;
+}
+
+.dashboard-card:nth-child(1) { animation-delay: 0.2s; }
+.dashboard-card:nth-child(2) { animation-delay: 0.4s; }
+.dashboard-card:nth-child(3) { animation-delay: 0.6s; }
+.dashboard-card:nth-child(4) { animation-delay: 0.8s; }
+
+@keyframes fadeInUp {
+    0% {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Button click animations */
+.cipher-card .btn,
+.card .btn {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.cipher-card .btn:active,
+.card .btn:active {
+    transform: scale(0.95) translateY(-1px);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+</style>
+
+<div class="dashboard-content">
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="dashboard-header"><i class="fas fa-tachometer-alt"></i> Dashboard</h2>
+            <h1 class="welcome-text">Welcome, {{ user.username }}!</h1>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-3">
+        <div class="card text-center cipher-card dashboard-card">
+            <div class="card-body">
+                <i class="fas fa-lock fa-2x text-danger mb-3"></i>
+                <h5 class="card-title">Encrypt Text</h5>
+                <p class="card-text">Encrypt your text using ATBASH, Caesar, or Vigenere cipher.</p>
+                <a href="{% url 'encrypt' %}" class="btn btn-danger">Encrypt</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card text-center cipher-card dashboard-card">
+            <div class="card-body">
+                <i class="fas fa-unlock fa-2x text-warning mb-3"></i>
+                <h5 class="card-title">Decrypt Text</h5>
+                <p class="card-text">Decrypt your encrypted text using the appropriate cipher.</p>
+                <a href="{% url 'decrypt' %}" class="btn btn-warning">Decrypt</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card text-center cipher-card dashboard-card">
+            <div class="card-body">
+                <i class="fas fa-robot fa-2x text-info mb-3"></i>
+                <h5 class="card-title">API Demo</h5>
+                <p class="card-text">Fetch jokes, encrypt them, and generate QR codes for scanning.</p>
+                <a href="{% url 'api_demo' %}" class="btn btn-info">Try Demo</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card text-center cipher-card dashboard-card">
+            <div class="card-body">
+                <i class="fas fa-bell fa-2x text-success mb-3"></i>
+                <h5 class="card-title">Notifications</h5>
+                <p class="card-text">Manage your email and SMS notification preferences.</p>
+                <a href="{% url 'notifications' %}" class="btn btn-success">Manage</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div id="dashboard-react-root" class="mb-3"></div>
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-history"></i> Recent Encryption Records</h5>
+            </div>
+            <div class="card-body" id="server-recent-records">
+                {% if recent_records %}
+                    <div class="list-group list-group-flush">
+                        {% for record in recent_records %}
+                        <div class="list-group-item">
+                            <div class="d-flex w-100 justify-content-between">
+                                <h6 class="mb-1">{{ record.cipher_type|upper }} Cipher</h6>
+                                <small>{{ record.created_at|date:"M d, Y H:i" }}</small>
+                            </div>
+                            <p class="mb-1">{{ record.original_text|truncatechars:50 }}</p>
+                            <small>Key: {{ record.key|default:"N/A" }}</small>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <div class="text-center mt-3">
+                        <a href="{% url 'history' %}" class="btn btn-outline-primary">View All History</a>
+                    </div>
+                {% else %}
+                    <p class="text-muted">No encryption records yet. <a href="{% url 'encrypt' %}">Start encrypting!</a></p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-user-cog"></i> Account Information</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-6">
+                        <span class="fw-bold text-white">Username:</span><br>
+                        <span class="text-muted">{{ user.username }}</span>
+                    </div>
+                    <div class="col-6">
+                        <span class="fw-bold text-white">Email:</span><br>
+                        <span class="text-muted">{{ user.email }}</span>
+                    </div>
+                </div>
+                <hr>
+                <div class="row">
+                    <div class="col-6">
+                        <span class="fw-bold text-white">Phone:</span><br>
+                        <span class="text-muted">{{ profile.phone_number|default:"Not provided" }}</span>
+                    </div>
+                    <div class="col-6">
+                        <span class="fw-bold text-white">Status:</span><br>
+                        {% if profile.is_blocked %}
+                            <span class="badge bg-danger">Blocked</span>
+                        {% else %}
+                            <span class="badge bg-success">Active</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <hr>
+                <div class="row">
+                    <div class="col-6">
+                        <span class="fw-bold text-white">Failed Attempts:</span><br>
+                        <span class="text-muted">{{ profile.failed_login_attempts }}/3</span>
+                    </div>
+                    <div class="col-6">
+                        <span class="fw-bold text-white">Member Since:</span><br>
+                        <span class="text-muted">{{ profile.created_at|date:"M d, Y" }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if subscription %}
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-bell"></i> Notification Subscription</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <strong>Email:</strong><br>
+                        <span class="text-muted">{{ subscription.email }}</span>
+                    </div>
+                    <div class="col-md-4">
+                        <strong>Phone:</strong><br>
+                        <span class="text-muted">{{ subscription.phone_number|default:"Not provided" }}</span>
+                    </div>
+                    <div class="col-md-4">
+                        <strong>Status:</strong><br>
+                        {% if subscription.is_active %}
+                            <span class="badge bg-success">Active</span>
+                        {% else %}
+                            <span class="badge bg-secondary">Inactive</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+{{ block.super }}
+<!-- React via CDN for dashboard widget -->
+<script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+{% if recent_records %}
+
+{% endif %}
+
+<script type="text/babel" data-presets="react,env">
+const { useMemo, useState } = React;
+
+function RecentRecords({ data }) {
+    const [q, setQ] = useState("");
+    const filtered = useMemo(() => {
+        const query = q.toLowerCase();
+        if (!query) return data;
+        return data.filter(d => (`${d.cipher_type} ${d.original_text} ${d.key}`).toLowerCase().includes(query));
+    }, [data, q]);
+
+    return (
+        <div className="card">
+            <div className="card-header d-flex align-items-center justify-content-between">
+                <h5 className="mb-0"><i className="fas fa-history"></i> Recent Encryption Records</h5>
+                <div class="input-group input-group-sm" style="max-width: 260px;">
+                    <span className="input-group-text"><i className="fas fa-search"></i></span>
+                    <input className="form-control" placeholder="Search..." value={q} onChange={e => setQ(e.target.value)} />
+                </div>
+            </div>
+            <div className="card-body">
+                {filtered.length === 0 ? (
+                    <p className="text-muted">No matching records.</p>
+                ) : (
+                    <div className="list-group list-group-flush">
+                        {filtered.map(r => (
+                            <div key={r.id} className="list-group-item">
+                                <div className="d-flex w-100 justify-content-between">
+                                    <h6 className="mb-1">{r.cipher_type} Cipher</h6>
+                                    <small>{r.created_at}</small>
+                                </div>
+                                <p className="mb-1 text-muted">{r.original_text}</p>
+                                <div className="d-flex align-items-center gap-2">
+                                    <small>Key: {r.key}</small>
+                                    <div className="ms-auto btn-group btn-group-sm">
+                                        <a className="btn btn-outline-primary" href="{% url 'history' %}"><i className="fas fa-list"></i></a>
+                                        <button className="btn btn-outline-secondary" onClick={() => window.showDetails && window.showDetails(r.id)} title="Preview"><i className="fas fa-eye"></i></button>
+                                    </div>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                )}
+                <div className="text-center mt-3">
+                    <a href="{% url 'history' %}" className="btn btn-outline-primary">View All History</a>
+                </div>
+            </div>
+        </div>
+    );
+}
+
+function mountDashboardWidget() {
+    const rootEl = document.getElementById('dashboard-react-root');
+    if (!rootEl) return;
+    const data = Array.isArray(window.dashboardRecent) ? window.dashboardRecent : [];
+    if (data.length) {
+        const fallback = document.getElementById('server-recent-records');
+        if (fallback) fallback.style.display = 'none';
+    }
+    const component = <RecentRecords data={data} />;
+    if (ReactDOM.createRoot) {
+        ReactDOM.createRoot(rootEl).render(component);
+    } else {
+        ReactDOM.render(component, rootEl);
+    }
+}
+
+document.addEventListener('DOMContentLoaded', mountDashboardWidget);
+</script>
+{% endblock %}

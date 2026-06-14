@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Cipher System{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+
+        body {
+            background: #0a0a0a;
+            background-image: 
+                radial-gradient(circle at 20% 50%, rgba(0, 255, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(0, 255, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 40% 80%, rgba(0, 255, 255, 0.1) 0%, transparent 50%);
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            min-height: 100vh;
+            position: relative;
+        }
+       
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(90deg, transparent 98%, rgba(0, 255, 255, 0.03) 100%),
+                linear-gradient(0deg, transparent 98%, rgba(0, 255, 255, 0.03) 100%);
+            background-size: 50px 50px;
+            animation: matrixMove 20s linear infinite;
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        @keyframes matrixMove {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(50px); }
+        }
+        
+        body::after {
+            content: '01001000 01100101 01101100 01101100 01101111 00100000 01010111 01101111 01110010 01101100 01100100';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            color: rgba(0, 255, 255, 0.1);
+            line-height: 1.2;
+            word-spacing: 20px;
+            letter-spacing: 2px;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: -1;
+            animation: codeScroll 15s linear infinite;
+        }
+        
+        @keyframes codeScroll {
+            0% { transform: translateY(-100%); }
+            100% { transform: translateY(100vh); }
+        }
+        
+        .content-overlay {
+            background: linear-gradient(135deg, rgba(0, 0, 0, 0.8) 0%, rgba(0, 20, 40, 0.9) 100%);
+            border: none;
+            border-radius: 20px;
+            padding: 2rem;
+            margin: 1rem 0;
+            backdrop-filter: blur(15px);
+            box-shadow: 0 8px 32px rgba(0, 255, 255, 0.1);
+        }
+        
+        .card {
+            background: linear-gradient(135deg, rgba(0, 0, 0, 0.7) 0%, rgba(0, 20, 40, 0.8) 100%);
+            border: none;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 16px rgba(0, 255, 255, 0.1);
+        }
+        
+        
+        .cipher-card:hover .card-body i {
+            transform: translateY(-20px);
+            transition: transform 0.3s ease;
+        }
+        
+        .cipher-card .card-body i {
+            transition: transform 0.3s ease;
+        }
+        
+
+        .text-primary {
+            color: #00d4ff !important;
+        }
+        
+        .text-secondary {
+            color: #b3e5fc !important;
+        }
+        
+        .text-muted {
+            color: #81d4fa !important;
+        }
+        
+
+        .btn-primary {
+            background: linear-gradient(135deg, #00d4ff 0%, #0099cc 100%);
+            border: 1px solid #00d4ff;
+            color: #000;
+            font-weight: 600;
+            box-shadow: 0 2px 8px rgba(0, 212, 255, 0.3);
+        }
+        
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #0099cc 0%, #00d4ff 100%);
+            border-color: #0099cc;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 16px rgba(0, 212, 255, 0.4);
+            color: #000;
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, #4caf50 0%, #2e7d32 100%);
+            border: 1px solid #4caf50;
+            color: #fff;
+            font-weight: 600;
+        }
+        
+        .btn-success:hover {
+            background: linear-gradient(135deg, #2e7d32 0%, #4caf50 100%);
+            border-color: #2e7d32;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 16px rgba(76, 175, 80, 0.4);
+        }
+        
+
+        .btn-info {
+            background: linear-gradient(135deg, #29b6f6 0%, #0277bd 100%);
+            border: 1px solid #29b6f6;
+            color: #fff;
+            font-weight: 600;
+        }
+        
+        .btn-info:hover {
+            background: linear-gradient(135deg, #0277bd 0%, #29b6f6 100%);
+            border-color: #0277bd;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 16px rgba(41, 182, 246, 0.4);
+        }
+        
+        .btn-outline-primary {
+            background: transparent;
+            border: 2px solid #00d4ff;
+            color: #00d4ff;
+            font-weight: 600;
+        }
+        
+        .btn-outline-primary:hover {
+            background: #00d4ff;
+            border-color: #00d4ff;
+            color: #000;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 16px rgba(0, 212, 255, 0.3);
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, rgba(0, 0, 0, 0.8) 0%, rgba(0, 20, 40, 0.9) 100%) !important;
+            backdrop-filter: blur(15px);
+            box-shadow: 0 2px 20px rgba(0, 212, 255, 0.1);
+            transition: transform 0.2s ease-in-out;
+            position: fixed !important;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+        }
+        
+        .navbar.hidden {
+            transform: translateY(-100%);
+        }
+        
+
+        main.container {
+            padding-top: 80px;
+        }
+        
+        .navbar-brand {
+            font-weight: bold;
+            color: #00d4ff !important;
+        }
+        
+        .navbar-nav .nav-link {
+            color: #b3e5fc !important;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        .navbar-nav .nav-link:hover {
+            color: #00d4ff !important;
+            background-color: rgba(0, 212, 255, 0.1);
+            border-radius: 8px;
+        }
+
+        .navbar-nav .nav-link:active {
+            transform: scale(0.95);
+            transition: transform 0.1s ease;
+        }
+        
+        .navbar-nav .nav-link.active {
+            color: #00d4ff !important;
+            background-color: rgba(0, 212, 255, 0.2) !important;
+            border-radius: 8px;
+        }
+        
+        .navbar-toggler {
+            border-color: rgba(0, 212, 255, 0.3) !important;
+        }
+        
+        .navbar-toggler-icon {
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba%280, 212, 255, 1%29' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e") !important;
+        }
+        
+        .dropdown-menu {
+            background: linear-gradient(135deg, rgba(0, 0, 0, 0.9) 0%, rgba(0, 20, 40, 0.95) 100%) !important;
+            border: 1px solid rgba(0, 212, 255, 0.3) !important;
+            backdrop-filter: blur(15px);
+            box-shadow: 0 8px 32px rgba(0, 212, 255, 0.2);
+        }
+        
+        .dropdown-item {
+            color: #b3e5fc !important;
+            transition: all 0.3s ease;
+        }
+        
+        .dropdown-item:hover {
+            background-color: rgba(0, 212, 255, 0.1) !important;
+            color: #00d4ff !important;
+        }
+        
+        .dropdown-divider {
+            border-color: rgba(0, 212, 255, 0.2) !important;
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, #f44336 0%, #c62828 100%);
+            border: 1px solid #f44336;
+            color: #fff;
+            font-weight: 600;
+        }
+        
+        .btn-danger:hover {
+            background: linear-gradient(135deg, #c62828 0%, #f44336 100%);
+            border-color: #c62828;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 16px rgba(246, 56, 42, 0.4);
+        }
+        
+      
+        h1, h2, h3, h4, h5, h6 {
+            color: #e3f2fd !important;
+        }
+        
+        p, .card-text, .lead {
+            color: #b3e5fc !important;
+        }
+        
+        .list-group-item {
+            background-color: rgba(0, 0, 0, 0.3) !important;
+            border: none !important;
+            color: #b3e5fc !important;
+        }
+        
+        .list-group-item:hover {
+            background-color: rgba(0, 212, 255, 0.1) !important;
+            color: #9ce5f1 !important;
+        }
+
+        .footer {
+            background: linear-gradient(135deg, rgba(0, 0, 0, 0.8) 0%, rgba(0, 20, 40, 0.9) 100%);
+            border-top: 20px solid rgba(0, 212, 255, 0.3);
+            padding: 3rem 0 2rem 0;
+            margin-top: 4rem;
+            color: #b3e5fc;
+            backdrop-filter: blur(15px);
+        }
+        
+        .footer h5 {
+            color: #00d4ff !important;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+        
+        .footer a {
+            color: #b3e5fc !important;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+        
+        .footer a:hover {
+            color: #00d4ff !important;
+        }
+        
+        .footer .footer-bottom {
+            border-top: 1px solid rgba(0, 212, 255, 0.2);
+            margin-top: 2rem;
+            padding-top: 1rem;
+            text-align: center;
+            color: #81d4fa;
+        }
+        
+        .form-control {
+            background-color: rgba(0, 0, 0, 0.6) !important;
+            border: none !important;
+            color: #e3f2fd !important;
+            box-shadow: 0 2px 8px rgba(0, 212, 255, 0.2) !important;
+        }
+        
+        .form-control:focus {
+            background-color: rgba(0, 0, 0, 0.8) !important;
+            border: none !important;
+            box-shadow: 0 0 0 0.2rem rgba(0, 212, 255, 0.25) !important;
+            color: #e3f2fd !important;
+        }
+        
+        .form-label {
+            color: #b3e5fc !important;
+            font-weight: 500;
+        }
+        
+        .alert {
+            background-color: rgba(0, 0, 0, 0.8) !important;
+            border: none !important;
+            color: #e3f2fd !important;
+            box-shadow: 0 2px 8px rgba(0, 212, 255, 0.2) !important;
+        }
+        
+        .alert-success {
+            background-color: rgba(76, 175, 80, 0.1) !important;
+            box-shadow: 0 2px 8px rgba(76, 175, 80, 0.2) !important;
+        }
+        
+        .alert-danger {
+            background-color: rgba(244, 67, 54, 0.1) !important;
+            box-shadow: 0 2px 8px rgba(244, 67, 54, 0.2) !important;
+        }
+        .cipher-card {
+            transition: transform 0.3s ease;
+        }
+        .cipher-card:hover {
+            transform: translateY(-5px);
+        }
+        .get-started-container {
+            border: none;
+            border-radius: 25px;
+            padding: 2rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .get-started-container:hover {
+            border: 2px solid #00d4ff;
+            box-shadow: 0 8px 25px rgba(0, 123, 255, 0.15);
+            transform: translateY(-2px);
+        }
+        .get-started-header {
+            transition: all 0.3s ease;
+        }
+        .get-started-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+        .get-started-content.show {
+            max-height: 80px;
+        }
+        .toggle-icon {
+            transition: transform 0.3s ease;
+        }
+        .toggle-icon.rotated {
+            transform: rotate(180deg);
+        }
+        .nav-indicator {
+            position: relative;
+            display: inline-block;
+        }
+        .nav-indicator.active::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 8px;
+            height: 8px;
+            background-color: white;
+            border-radius: 50%;
+            box-shadow: 0 0 0 3px #007bff;
+        }
+        .nav-link.active {
+            background-color: #007bff !important;
+            color: white !important;
+            border-radius: 20px;
+            padding: 8px 16px !important;
+            margin: 0 4px;
+            transition: all 0.3s ease;
+        }
+        .nav-link.active:hover {
+            background-color: #0056b3 !important;
+            transform: translateY(-1px);
+        /* btn hover up */
+        }
+        .welcome-text {
+            font-size: 2rem;      
+            font-weight: 600;     
+            margin: 0; 
+        }
+        .mt-4 li {
+            font-weight: 500; 
+            color: #21c9dc;  
+        }
+        
+        .btn-hover-up {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .btn-hover-up:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+    
+        /* password toggle button */
+        .toggle-password i {
+            transition: transform 0.25s ease, opacity 0.25s ease;
+        }
+
+        .toggle-password i.fa-eye {
+            transform: rotate(0deg);
+            opacity: 1;
+        }
+
+        .toggle-password i.fa-eye-slash {
+            transform: rotate(180deg);
+            opacity: 0.8;
+        }
+        .toggle-password {
+            background: transparent;
+            border: none;
+            padding: 10px;               /* added px to padding */
+            cursor: pointer;
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%); /* perfectly vertical center */
+            z-index: 10;                 /* keeps it above the input */
+        }
+
+        .toggle-password i {
+            background: none;          /* ensure icon itself has no background */
+            color: #0f8cbd;          /* change this to your preferred color */
+            font-size: 1.1rem;         /* adjust size */
+        }
+        
+        
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'home' %}">
+                <i class="fas fa-shield-alt"></i> Cipher System
+            </a> 
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}" href="{% url 'home' %}">
+                            <i class="fas fa-home me-1"></i>Home
+                        </a>
+                    </li>
+                    {% if user.is_authenticated %}
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="{% url 'dashboard' %}">
+                            <i class="fas fa-tachometer-alt me-1"></i>Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.url_name == 'encrypt' %}active{% endif %}" href="{% url 'encrypt' %}">
+                            <i class="fas fa-lock me-1"></i>Encrypt
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.url_name == 'decrypt' %}active{% endif %}" href="{% url 'decrypt' %}">
+                            <i class="fas fa-unlock me-1"></i>Decrypt
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.url_name == 'api_demo' %}active{% endif %}" href="{% url 'api_demo' %}">
+                            <i class="fas fa-robot me-1"></i>API Demo
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+                <ul class="navbar-nav">
+                    {% if user.is_authenticated %}
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-user"></i> {{ user.username }}
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="{% url 'notifications' %}">Notifications</a></li>
+                            <li><a class="dropdown-item" href="{% url 'history' %}">History</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="{% url 'logout' %}">Logout</a></li>
+                        </ul>
+                    </li>
+                    {% else %}
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.url_name == 'login' %}active{% endif %}" href="{% url 'login' %}">
+                            <i class="fas fa-sign-in-alt me-1"></i>Login
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.url_name == 'register' %}active{% endif %}" href="{% url 'register' %}">
+                            <i class="fas fa-user-plus me-1"></i>Register
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container mt-4">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <!-- Footer - Hidden on Login and Register pages -->
+    {% if request.resolver_match.url_name == 'home' %}
+    <footer class="footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-3 col-md-6 mb-4">
+                    <h5><i class="fas fa-shield-alt me-2"></i>Cipher System</h5>
+                    <p class="mb-3">Advanced encryption, API automation, and secure communication platform for modern cybersecurity needs.</p>
+                    <div class="d-flex gap-3">
+                        <a href="#" class="text-decoration-none"><i class="fab fa-github fa-lg"></i></a>
+                        <a href="#" class="text-decoration-none"><i class="fab fa-linkedin fa-lg"></i></a>
+                        <a href="#" class="text-decoration-none"><i class="fab fa-twitter fa-lg"></i></a>
+                    </div>
+                </div>
+                
+                <div class="col-lg-3 col-md-6 mb-4">
+                    <h5><i class="fas fa-link me-2"></i>Quick Links</h5>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><a href="{% url 'home' %}"><i class="fas fa-home me-2"></i>Home</a></li>
+                        <li class="mb-2"><a href="{% url 'encrypt' %}"><i class="fas fa-lock me-2"></i>Encrypt</a></li>
+                        <li class="mb-2"><a href="{% url 'decrypt' %}"><i class="fas fa-unlock me-2"></i>Decrypt</a></li>
+                        <li class="mb-2"><a href="{% url 'api_demo' %}"><i class="fas fa-robot me-2"></i>API Demo</a></li>
+                    </ul>
+                </div>
+                
+                <div class="col-lg-3 col-md-6 mb-4">
+                    <h5><i class="fas fa-headset me-2"></i>Support</h5>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><a href="#"><i class="fas fa-question-circle me-2"></i>Help Center</a></li>
+                        <li class="mb-2"><a href="#"><i class="fas fa-book me-2"></i>Documentation</a></li>
+                        <li class="mb-2"><a href="#"><i class="fas fa-bug me-2"></i>Report Bug</a></li>
+                        <li class="mb-2"><a href="#"><i class="fas fa-lightbulb me-2"></i>Feature Request</a></li>
+                    </ul>
+                </div>
+                
+                <div class="col-lg-3 col-md-6 mb-4">
+                    <h5><i class="fas fa-envelope me-2"></i>Contact</h5>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><i class="fas fa-envelope me-2"></i>ciphersystem@gmail.com</li>
+                        <li class="mb-2"><i class="fas fa-phone me-2"></i>0909 ug ako nalang diay</li>
+                        <li class="mb-2"><i class="fas fa-map-marker-alt me-2"></i>Panabo City, Davao del Norte</li>
+                        <li class="mb-2"><i class="fas fa-clock me-2"></i>24/7 Support Available</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <div class="row align-items-center">
+                    <div class="col-md-6">
+                        <p class="mb-0">&copy; 2025 Cipher System. All rights reserved.</p>
+                    </div>
+                    <div class="col-md-6 text-md-end">
+                        <a href="#" class="me-3">Privacy Policy</a>
+                        <a href="#" class="me-3">Terms of Service</a>
+                        <a href="#">Cookie Policy</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+    {% endif %}
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function toggleGetStarted() {
+            const content = document.getElementById('getStartedContent');
+            const icon = document.querySelector('.toggle-icon');
+            
+            if (content.classList.contains('show')) {
+                content.classList.remove('show');
+                icon.classList.remove('rotated');
+            } else {
+                content.classList.add('show');
+                icon.classList.add('rotated');
+            }
+        }
+        
+        
+        // Navigation bar scroll functionality
+        let lastScrollTop = 0;
+        const navbar = document.querySelector('.navbar');
+        let isScrolling = false;
+        
+        window.addEventListener('scroll', function() {
+            if (isScrolling) return;
+            
+            isScrolling = true;
+            requestAnimationFrame(function() {
+                const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+                
+                if (scrollTop > lastScrollTop && scrollTop > 100) {
+                    // Scrolling down - hide navbar
+                    navbar.classList.add('hidden');
+                } else {
+                    // Scrolling up - show navbar
+                    navbar.classList.remove('hidden');
+                }
+                
+                lastScrollTop = scrollTop;
+                isScrolling = false;
+            });
+        });
+    </script>
+        
+    {% block scripts %}
+    {% endblock %}
+</body>
+</html>

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Daily Encrypted Content</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .header {
+            background: linear-gradient(45deg, #28a745, #1e7e34);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            border-radius: 8px 8px 0 0;
+        }
+        .content {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 0 0 8px 8px;
+        }
+        .content-section {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 15px 0;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .cipher-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .cipher-card {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #007bff;
+        }
+        .cipher-card.atbash {
+            border-left-color: #007bff;
+        }
+        .cipher-card.caesar {
+            border-left-color: #28a745;
+        }
+        .cipher-card.vigenere {
+            border-left-color: #17a2b8;
+        }
+        .encrypted-text {
+            background: #e9ecef;
+            padding: 10px;
+            border-radius: 5px;
+            font-family: monospace;
+            word-break: break-all;
+            font-size: 12px;
+        }
+        .qr-code {
+            text-align: center;
+            margin: 10px 0;
+        }
+        .qr-code img {
+            max-width: 150px;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #dee2e6;
+            color: #6c757d;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h2>📅 Daily Encrypted Content</h2>
+        <p>Your personalized encrypted content for {{ "now"|date:"F d, Y" }}</p>
+    </div>
+    
+    <div class="content">
+        <p>Hello {{ user.username }},</p>
+        
+        <p>Here's your daily dose of encrypted content! We've fetched fresh content from our APIs and encrypted it using all three cipher methods.</p>
+        
+        {% for content_type, encryptions in content.items %}
+        <div class="content-section">
+            <h3>📝 {{ content_type|title }}</h3>
+            
+            <div style="background: #d1ecf1; padding: 15px; border-radius: 5px; margin: 15px 0;">
+                <h4>Original Content:</h4>
+                <p style="font-style: italic;">{{ encryptions.original }}</p>
+            </div>
+            
+            <h4>🔐 Encrypted Versions:</h4>
+            <div class="cipher-grid">
+                {% for cipher_type, encrypted_text in encryptions.items %}
+                    {% if cipher_type != 'original' %}
+                    <div class="cipher-card {{ cipher_type }}">
+                        <h5>{{ cipher_type|upper }} Cipher</h5>
+                        <div class="encrypted-text">{{ encrypted_text }}</div>
+                        {% if qr_codes and qr_codes.content_type and qr_codes.content_type.cipher_type.data_uri %}
+                        <div class="qr-code">
+                            <img src="{{ qr_codes.content_type.cipher_type.data_uri }}" alt="{{ cipher_type|upper }} QR Code">
+                            <p style="font-size: 10px; margin: 5px 0;">Scan QR Code</p>
+                        </div>
+                        {% elif qr_codes and qr_codes.content_type and qr_codes.content_type.cipher_type.url %}
+                        <div class="qr-code">
+                            <img src="{{ qr_codes.content_type.cipher_type.url }}" alt="{{ cipher_type|upper }} QR Code">
+                            <p style="font-size: 10px; margin: 5px 0;">Scan QR Code</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+        {% endfor %}
+        
+        <div style="background: #fff3cd; padding: 15px; border-radius: 5px; margin: 20px 0;">
+            <h4>🔑 Decryption Keys:</h4>
+            <ul>
+                <li><strong>ATBASH:</strong> No key required (reversible)</li>
+                <li><strong>Caesar:</strong> Shift of 13 (ROT13)</li>
+                <li><strong>Vigenere:</strong> Keyword "SECRET"</li>
+            </ul>
+        </div>
+        
+        <div style="text-align: center; margin: 30px 0;">
+            <a href="https://your-domain.com/decrypt" style="background: #007bff; color: white; padding: 12px 24px; text-decoration: none; border-radius: 5px; margin: 5px;">
+                🔓 Decrypt Content
+            </a>
+            <a href="https://your-domain.com/dashboard" style="background: #28a745; color: white; padding: 12px 24px; text-decoration: none; border-radius: 5px; margin: 5px;">
+                📊 Dashboard
+            </a>
+        </div>
+        
+        <div style="background: #d4edda; padding: 15px; border-radius: 5px; margin: 20px 0;">
+            <h4>📱 Mobile Access:</h4>
+            <p>Scan any of the QR codes above with your mobile device to quickly access the encrypted content on the go!</p>
+        </div>
+    </div>
+    
+    <div class="footer">
+        <p>This is an automated daily message from Cipher System.</p>
+        <p>To manage your notification preferences, <a href="https://your-domain.com/notifications">click here</a>.</p>
+        <p>For security reasons, please do not share this encrypted content with unauthorized parties.</p>
+    </div>
+</body>
+</html>

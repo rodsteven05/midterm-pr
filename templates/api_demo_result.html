@@ -1,0 +1,247 @@
+{% extends 'base.html' %}
+
+{% block title %}API Demo Result - Cipher System{% endblock %}
+
+{% block content %}
+<style>
+/* Page load animation */
+@keyframes fadeInUp {
+  0% {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.api-result-content {
+  animation: fadeInUp 1s ease-out;
+  opacity: 0;
+  animation-fill-mode: forwards;
+}
+
+/* Slide in from left animation for results header */
+@keyframes slideInLeft {
+  0% {
+    opacity: 0;
+    transform: translateX(-100%);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.results-header {
+  animation: slideInLeft 1s ease-out;
+  opacity: 0;
+  animation-fill-mode: forwards;
+}
+</style>
+<div class="row api-result-content">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="mb-0 results-header">
+                    <i class="fas fa-check-circle text-success"></i> API Demo Results
+                </h3>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h5>🎭 Original Joke from API</h5>
+                        <div class="card bg-primary text-white">
+                            <div class="card-body">
+                                <p class="mb-0 fs-5">{{ original_joke }}</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <h5>📱 Original Joke QR Code</h5>
+                        {% if qr_codes.original %}
+                        <div class="text-center">
+                            <img src="{{ qr_codes.original }}" alt="Original Joke QR Code" class="img-fluid" style="max-width: 200px; border: 2px solid #dee2e6; border-radius: 8px;">
+                            <p class="small text-muted mt-2">📱 Scan to view the original joke</p>
+                        </div>
+                        {% else %}
+                        <div class="alert alert-warning">
+                            <i class="fas fa-exclamation-triangle"></i> QR code generation failed
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="row mt-4">
+                    <div class="col-md-4">
+                        <div class="card">
+                            <div class="card-header bg-primary text-white">
+                                <h6 class="mb-0"><i class="fas fa-lock"></i> ATBASH Cipher</h6>
+                            </div>
+                            <div class="card-body">
+                                <p class="small text-muted">Encrypted Text:</p>
+                                <p class="font-monospace small">{{ atbash_encrypted }}</p>
+                                {% if qr_codes.atbash %}
+                                <div class="text-center mt-3">
+                                    <img src="{{ qr_codes.atbash }}" alt="ATBASH QR Code" class="img-fluid" style="max-width: 150px;">
+                                    <p class="small text-muted">Scan QR Code</p>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="card">
+                            <div class="card-header bg-success text-white">
+                                <h6 class="mb-0"><i class="fas fa-lock"></i> Caesar Cipher (ROT13)</h6>
+                            </div>
+                            <div class="card-body">
+                                <p class="small text-muted">Encrypted Text:</p>
+                                <p class="font-monospace small">{{ caesar_encrypted }}</p>
+                                {% if qr_codes.caesar %}
+                                <div class="text-center mt-3">
+                                    <img src="{{ qr_codes.caesar }}" alt="Caesar QR Code" class="img-fluid" style="max-width: 150px;">
+                                    <p class="small text-muted">Scan QR Code</p>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="card">
+                            <div class="card-header bg-info text-white">
+                                <h6 class="mb-0"><i class="fas fa-lock"></i> Vigenere Cipher</h6>
+                            </div>
+                            <div class="card-body">
+                                <p class="small text-muted">Encrypted Text:</p>
+                                <p class="font-monospace small">{{ vigenere_encrypted }}</p>
+                                {% if qr_codes.vigenere %}
+                                <div class="text-center mt-3">
+                                    <img src="{{ qr_codes.vigenere }}" alt="Vigenere QR Code" class="img-fluid" style="max-width: 150px;">
+                                    <p class="small text-muted">Scan QR Code</p>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row mt-4">
+                    <div class="col-12">
+                        <div class="alert alert-info">
+                            <h6><i class="fas fa-info-circle"></i> Demo Summary</h6>
+                            <ul class="mb-0">
+                                <li>Successfully fetched joke from external API</li>
+                                <li>Generated QR code for the original joke (scan to read directly)</li>
+                                <li>Encrypted the joke using three different cipher methods</li>
+                                <li>Generated QR codes for each encrypted version</li>
+                                <li>Demonstrated the complete API automation workflow</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+
+                <div class="row mt-4">
+                    <div class="col-12">
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-primary" onclick="copyToClipboard('{{ original_joke }}')">
+                                <i class="fas fa-copy"></i> Copy Original Joke
+                            </button>
+                            <button class="btn btn-outline-success" data-bs-toggle="collapse" data-bs-target="#sendEmailPanel">
+                                <i class="fas fa-envelope"></i> Send via Email
+                            </button>
+                            <a href="{% url 'api_demo' %}" class="btn btn-outline-primary">
+                                <i class="fas fa-redo"></i> Try Again
+                            </a>
+                            <a href="{% url 'encrypt' %}" class="btn btn-success">
+                                <i class="fas fa-lock"></i> Encrypt Your Text
+                            </a>
+                            <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary">
+                                <i class="fas fa-home"></i> Dashboard
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row mt-3">
+                    <div class="col-12">
+                        <div class="collapse" id="sendEmailPanel">
+                            <div class="card card-body">
+                                <form id="sendEmailForm">
+                                    {% csrf_token %}
+                                    <div class="row g-2 align-items-end">
+                                        <div class="col-md-6">
+                                            <label class="form-label">Recipient Email</label>
+                                            <input type="email" class="form-control" name="to_email" placeholder="name@example.com" required>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <button type="submit" class="btn btn-success w-100">
+                                                <i class="fas fa-paper-plane"></i> Send Email
+                                            </button>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <div id="sendEmailStatus" class="small"></div>
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function copyToClipboard(text) {
+    navigator.clipboard.writeText(text).then(function() {
+        // Create a temporary alert
+        const alert = document.createElement('div');
+        alert.className = 'alert alert-success alert-dismissible fade show position-fixed';
+        alert.style.top = '20px';
+        alert.style.right = '20px';
+        alert.style.zIndex = '9999';
+        alert.innerHTML = `
+            <i class="fas fa-check"></i> Text copied to clipboard!
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        `;
+        document.body.appendChild(alert);
+        
+        // Remove alert after 3 seconds
+        setTimeout(() => {
+            alert.remove();
+        }, 3000);
+    }).catch(function(err) {
+        console.error('Could not copy text: ', err);
+    });
+}
+
+document.getElementById('sendEmailForm')?.addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const statusEl = document.getElementById('sendEmailStatus');
+    statusEl.className = 'small text-muted';
+    statusEl.textContent = 'Sending...';
+    const formData = new FormData(this);
+    const resp = await fetch('{% url "send_api_demo_email" %}', {
+        method: 'POST',
+        headers: { 'X-CSRFToken': document.querySelector('input[name=csrfmiddlewaretoken]').value },
+        body: formData
+    });
+    const data = await resp.json();
+    if (data.ok) {
+        statusEl.className = 'small text-success';
+        statusEl.textContent = 'Email sent successfully!';
+    } else {
+        statusEl.className = 'small text-danger';
+        statusEl.textContent = data.error || 'Failed to send email';
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+
+{% block title %}Encryption Result - Cipher System{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-10">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="mb-0">
+                    <i class="fas fa-check-circle text-success"></i> Encryption Successful
+                </h3>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h5>Original Text</h5>
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <p class="mb-0">{{ original_text }}</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <h5>Encrypted Text</h5>
+                        <div class="card bg-primary text-white">
+                            <div class="card-body">
+                                <p class="mb-0">{{ encrypted_text }}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row mt-4">
+                    <div class="col-md-6">
+                        <h5>Cipher Information</h5>
+                        <ul class="list-group">
+                            <li class="list-group-item d-flex justify-content-between">
+                                <strong>Cipher Type:</strong>
+                                <span class="badge bg-primary">{{ cipher_type|upper }}</span>
+                            </li>
+                            {% if key %}
+                            <li class="list-group-item d-flex justify-content-between">
+                                <strong>Key Used:</strong>
+                                <span class="text-muted">{{ key }}</span>
+                            </li>
+                            {% endif %}
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h5>QR Code</h5>
+                        {% if qr_code_url %}
+                        <div class="text-center">
+                            <img src="{{ qr_code_url }}" alt="QR Code" class="img-fluid" style="max-width: 200px;">
+                            <p class="small text-muted mt-2">Scan to view encrypted text</p>
+                        </div>
+                        {% else %}
+                        <p class="text-muted">QR code generation failed</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="row mt-4">
+                    <div class="col-12">
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-primary" onclick="copyToClipboard('{{ encrypted_text }}')">
+                                <i class="fas fa-copy"></i> Copy Encrypted Text
+                            </button>
+                            <a href="{% url 'decrypt' %}" class="btn btn-success">
+                                <i class="fas fa-unlock"></i> Decrypt Text
+                            </a>
+                            <a href="{% url 'encrypt' %}" class="btn btn-outline-primary">
+                                <i class="fas fa-lock"></i> Encrypt More
+                            </a>
+                            <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary">
+                                <i class="fas fa-home"></i> Dashboard
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function copyToClipboard(text) {
+    navigator.clipboard.writeText(text).then(function() {
+        // Create a temporary alert
+        const alert = document.createElement('div');
+        alert.className = 'alert alert-success alert-dismissible fade show position-fixed';
+        alert.style.top = '20px';
+        alert.style.right = '20px';
+        alert.style.zIndex = '9999';
+        alert.innerHTML = `
+            <i class="fas fa-check"></i> Text copied to clipboard!
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        `;
+        document.body.appendChild(alert);
+        
+        // Remove alert after 3 seconds
+        setTimeout(() => {
+            alert.remove();
+        }, 3000);
+    }).catch(function(err) {
+        console.error('Could not copy text: ', err);
+    });
+}
+</script>
+{% endblock %}
